@@ -1,6 +1,6 @@
 -- lua/plugins/disable-animate.lua
 return {
-  { "echasnovski/mini.animate", enabled = false },
+  { "mini/mini.animate", enabled = false },
   { "karb94/neoscroll.nvim", enabled = false },
   { "declancm/cinnamon.nvim", enabled = false },
 
