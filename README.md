@@ -136,3 +136,57 @@ cp claude-code/commands/yeirin-commit.md ~/.claude/commands/
 
 - `frontend-design@claude-code-plugins`
 - `everything-claude-code@everything-claude-code`
+
+---
+
+## Windows (WSL + Windows Terminal) 복원
+
+맥 설정을 WSL Ubuntu 에 맞춰 포팅한 매핑:
+
+| macOS | Windows / WSL |
+| --- | --- |
+| Ghostty | Windows Terminal (Gruvbox Material Dark 스킴, D2Coding Nerd Font Mono, `Ubuntu · herdr` 기본 프로필) |
+| tmux | **herdr** (`herdr/config.toml`, prefix `C-a`, `\|`/`-` 분할, hjkl, `r` 리로드). tmux 설정도 겸용으로 유지 |
+| `pbcopy` | `win32yank.exe -i --crlf` (tmux 복사, nvim clipboard, `pbcopy` alias) |
+| `macism` | `zenhan.exe 0` — 한국어 IME를 영문 모드로 (nvim autocmd + tmux pane-focus 훅) |
+| Homebrew (neovim/node/uv/pyenv) | `~/.local/opt` tarball + uv/pyenv 설치 스크립트 |
+| fd / ripgrep / fzf | apt (`fd-find` → `fd` alias) |
+| IdeaVim | `%USERPROFILE%\.ideavimrc` |
+| Rectangle | Windows 기본 스냅 / PowerToys FancyZones |
+
+```bash
+./windows/install-wsl.sh            # apt(sudo) + 로컬 설치 + 설정 복사
+herdr integration install claude    # herdr 에이전트 상태 훅
+```
+
+herdr WSL 메모:
+- `ui.host_cursor = "native"` — WSL 기본(drawn)은 한글 IME 조합창 위치가 어긋나서 native로.
+- Windows Terminal은 kitty graphics 미지원 → `terminal.kitty_graphics = false`.
+- 텍스트 붙여넣기는 `Ctrl+Shift+V`, 마우스 드래그 선택 = 복사.
+
+### 한글이 겹쳐 보일 때 (2026-12-14 해결 기록)
+
+증상: herdr 안의 Claude Code에서 한글이 1칸 간격으로 눌려 겹치고, 그 뒤에 빈칸이 남음.
+굵은 글씨 구간과 입력 중인 줄에서 주로 발생하고, 같은 화면의 다른 한글은 정상.
+(herdr는 한글을 2칸으로 계산하는데 Windows Terminal이 1칸 간격으로 그린 상태)
+
+해결: Windows Terminal이 **1.18**(구버전)이었고, **1.25**로 올리고 재시작하자 사라짐.
+
+```powershell
+winget upgrade --id Microsoft.WindowsTerminal   # 이후 터미널 완전 종료 후 재실행
+```
+
+같은 재시작 때 아래 두 가지도 함께 적용돼서, 셋 중 어느 것이 결정적이었는지는 분리 확인하지 못함.
+재발하면 하나씩 되돌려 가며 확인할 것.
+
+- Windows Terminal `settings.json` 전역 옵션 `"compatibility.textMeasurement": "wcswidth"`
+  (1.22+ 전용. 글자 폭 계산을 리눅스 프로그램과 맞춤. 1.18에서는 무시됨)
+- herdr `experimental.reveal_hidden_cursor_for_cjk_ime = false` (macOS 입력기용 옵션이라 WSL에서는 끔)
+
+원인이 아니었던 것: 로케일(UTF-8 정상), glibc `wcwidth`(한글 2칸 정상), 폰트(D2Coding Nerd Font Mono Regular/Bold 설치됨).
+
+그래도 재발하면:
+- 창 크기를 살짝 바꿔 전체를 다시 그리게 했을 때 사라지면 herdr의 부분 다시 그리기 문제 (herdrdev/herdr#2469 참고).
+- Windows Terminal의 `Ubuntu · tmux` 프로필(`wsl.exe -d Ubuntu --cd ~ -- bash -lic "tmux new -A -s main"`)로 herdr 없이 비교.
+
+기타: Claude Code에 클립보드 이미지 붙여넣기는 `Alt+V` (`Ctrl+V`는 Windows Terminal이 텍스트 붙여넣기로 가로챔). herdr 안에서도 동작 확인.

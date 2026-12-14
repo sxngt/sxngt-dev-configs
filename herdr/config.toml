@@ -1,0 +1,61 @@
+# herdr — WSL(Windows Terminal) 용 설정
+# 맥 .tmux.conf 습관을 그대로 옮김: prefix C-a, | / - 분할, hjkl 이동, r 리로드, Gruvbox
+# 기본값 전체 보기: herdr --default-config   /  검증: herdr config check
+# 리로드: prefix+r  또는  herdr server reload-config
+
+onboarding = false
+
+[theme]
+name = "gruvbox"   # nvim(gruvbox.nvim) / tmux(Gruvbox Material) 와 톤 맞춤
+
+[terminal]
+new_cwd = "follow" # tmux의 -c "#{pane_current_path}" 와 동일
+# Windows Terminal은 kitty graphics 미지원 → 출력 깨짐 방지
+kitty_graphics = false
+
+[keys]
+prefix = "ctrl+a"
+
+# tmux: bind | / bind -   (기본 v / minus 도 유지)
+split_vertical = ["prefix+v", "prefix+|"]
+split_horizontal = ["prefix+minus"]
+
+# tmux: bind h/j/k/l select-pane (herdr 기본과 동일, 명시)
+focus_pane_left = "prefix+h"
+focus_pane_down = "prefix+j"
+focus_pane_up = "prefix+k"
+focus_pane_right = "prefix+l"
+
+# tmux: bind r → reload  (herdr 기본 r=resize_mode 는 shift+r 로 이동)
+reload_config = "prefix+r"
+resize_mode = "prefix+shift+r"
+
+# 마지막 pane 왕복 / 에이전트 빠른 이동
+last_pane = "prefix+semicolon"
+previous_agent = "prefix+shift+tab"
+next_agent = "prefix+tab"
+cycle_pane_next = "prefix+o"
+open_notification_target = "prefix+shift+o"
+focus_agent = "prefix+alt+1..9"
+
+[[keys.command]]
+key = "prefix+alt+g"
+type = "popup"
+command = "lazygit"
+width = "90%"
+height = "90%"
+
+[ui]
+# WSL 기본(auto)은 herdr가 커서를 직접 그림 → 한글 IME 조합창 위치가 어긋남.
+# native 로 두면 Windows Terminal 커서를 써서 한글 조합이 제자리에 표시됨.
+# (출력이 많을 때 커서 깜빡임이 거슬리면 "drawn" 으로)
+host_cursor = "native"
+
+[ui.toast]
+delivery = "herdr"
+
+[experimental]
+# 커서를 숨기는 TUI에 커서를 노출하는 옵션 (macOS 입력기용)
+reveal_hidden_cursor_for_cjk_ime = false  # macOS 입력기용 옵션. WSL에서는 끔 (README "한글이 겹쳐 보일 때" 참고)
+cjk_ime_agents = ["claude", "codex"]
+cjk_ime_cursor_shape = "steady_bar"
