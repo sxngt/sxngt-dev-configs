@@ -190,3 +190,28 @@ winget upgrade --id Microsoft.WindowsTerminal   # 이후 터미널 완전 종료
 - Windows Terminal의 `Ubuntu · tmux` 프로필(`wsl.exe -d Ubuntu --cd ~ -- bash -lic "tmux new -A -s main"`)로 herdr 없이 비교.
 
 기타: Claude Code에 클립보드 이미지 붙여넣기는 `Alt+V` (`Ctrl+V`는 Windows Terminal이 텍스트 붙여넣기로 가로챔). herdr 안에서도 동작 확인.
+
+---
+
+## Ubuntu (네이티브, GNOME 터미널) 복원
+
+WSL 포팅을 네이티브 Ubuntu 24.04(GNOME, X11)에 맞춘 매핑:
+
+| macOS / WSL | Ubuntu |
+| --- | --- |
+| Ghostty / Windows Terminal | GNOME 터미널 기본 프로필 (Gruvbox Material Dark, D2Coding Nerd Font, 시작 명령 = herdr) |
+| `pbcopy` / `win32yank.exe` | `xclip -selection clipboard` (tmux 복사, nvim clipboard, `pbcopy` alias) |
+| `macism` / `zenhan.exe` | 없음 — ibus-hangul 은 명령줄로 영문 모드 전환이 안 돼서 IME 자동 전환은 미지원 |
+| Homebrew | `~/.local/opt` tarball(neovim, node) + `~/.local/bin`(uv, lazygit, herdr) + pyenv |
+| fd / ripgrep / fzf / tmux | apt (`fd-find` → `~/.local/bin/fd` 링크) |
+
+```bash
+./linux/install-ubuntu.sh            # apt(sudo) + 로컬 설치 + 설정 복사 + 터미널 테마 + herdr Claude 훅
+./linux/install-ubuntu.sh --no-apt   # sudo 없이 되는 부분만
+```
+
+메모:
+- **폰트 설치 후에는 터미널 창을 전부 닫았다가 다시 열 것.** 이미 떠 있던 `gnome-terminal-server` 는 새 폰트를 못 찾아 가변폭 대체 글꼴로 그려서, 영문·한글 모두 2칸씩 벌어져 보인다 (2026-12-23).
+- Nerd Font 는 `Mono` 변형이 아닌 기본 변형을 쓴다. `Mono` 는 한글 글리프까지 1칸 폭이라 한글 사이가 벌어진다.
+- 새 터미널은 `bash -ic 'herdr; exec bash'` 로 시작한다. herdr 를 끝내면 일반 bash 로 떨어진다.
+- `gh` 는 apt 버전이 오래돼서 [릴리스 tarball](https://github.com/cli/cli/releases)을 `~/.local/bin` 에 직접 넣었다.
